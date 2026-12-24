@@ -23,3 +23,6 @@ run-data
 src/generated/resources/.cache
 
 TODO.md
+
+# GregTech Odyssey jars for the GTO layer (copied from a GTO instance, not redistributed)
+libs/gto/*.jar

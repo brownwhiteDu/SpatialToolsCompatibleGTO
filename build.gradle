@@ -102,14 +102,31 @@ sourceSets {
     gtceu8 {
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
     }
+    gtceugto {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
 }
 
-sourceSets.main.runtimeClasspath += sourceSets.gtceu7.output + sourceSets.gtceu8.output
+// GregTech Odyssey's GregTech fork and datasynclib are not published on any maven.
+// Copy them from a GTO instance's mods folder into libs/gto (see README).
+def gtoLibsDir = file('libs/gto')
+def gtoJars = [
+        "gtceu-1.20.1-forge-${gto_gtceu_version}.jar",
+        "datasynclib-forge-1.20.1-${gto_datasynclib_version}.jar",
+]
+def gtoMissing = gtoJars.findAll { !new File(gtoLibsDir, it).exists() }
+if (!gtoMissing.isEmpty()) {
+    throw new GradleException("Missing GregTech Odyssey jars in ${gtoLibsDir}: ${gtoMissing.join(', ')}. " +
+            "Copy them from your GTO instance's mods folder (see README, 'Building').")
+}
+
+sourceSets.main.runtimeClasspath += sourceSets.gtceu7.output + sourceSets.gtceu8.output + sourceSets.gtceugto.output
 
 minecraft.runs.configureEach {
     mods.named(mod_id) {
         source sourceSets.gtceu7
         source sourceSets.gtceu8
+        source sourceSets.gtceugto
     }
 }
 
@@ -120,6 +137,10 @@ repositories {
         }
     }
     mavenCentral()
+    flatDir {
+        name = 'GTO local jars'
+        dirs 'libs/gto'
+    }
     maven {
         name = 'GTCEu Maven'
         url = 'https://maven.gtceu.com'
@@ -206,6 +227,8 @@ dependencies {
 
     gtceu7CompileOnly fg.deobf("gtceu7:gtceu-1.20.1:${gtceu7_version}") { transitive = false }
     gtceu8CompileOnly fg.deobf("gtceu8:gtceu-1.20.1:${gtceu8_version}") { transitive = false }
+    gtceugtoCompileOnly fg.deobf("gto:gtceu-1.20.1-forge:${gto_gtceu_version}") { transitive = false }
+    gtceugtoCompileOnly fg.deobf("gto:datasynclib-forge-1.20.1:${gto_datasynclib_version}") { transitive = false }
 
 //    implementation fg.deobf("appeng:appliedenergistics2-forge:15.4.10-cosmolite.36")
 //    compileOnly fg.deobf("appeng:appliedenergistics2-forge:15.4.10-cosmolite.36")
@@ -311,6 +334,7 @@ tasks.named('jar', Jar).configure {
 
     from sourceSets.gtceu7.output
     from sourceSets.gtceu8.output
+    from sourceSets.gtceugto.output
 
     finalizedBy 'reobfJar'
 }
@@ -318,15 +342,25 @@ tasks.named('jar', Jar).configure {
 tasks.matching { it.name == 'reobfJar' }.configureEach {
     libraries.from sourceSets.gtceu7.compileClasspath
     libraries.from sourceSets.gtceu8.compileClasspath
+    libraries.from sourceSets.gtceugto.compileClasspath
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// GTO's jars are compiled for Java 21, which a Java 17 compiler cannot read.
+// Compile the GTO layer with JDK 21 but still emit Java 17 bytecode like the rest of the mod.
+tasks.named('compileGtceugtoJava', JavaCompile).configure {
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    options.release = 17
+}
+
 spotless {
     java {
-        target 'src/main/java/**/*.java', 'src/gtceu7/java/**/*.java', 'src/gtceu8/java/**/*.java'
+        target 'src/main/java/**/*.java', 'src/gtceu7/java/**/*.java', 'src/gtceu8/java/**/*.java', 'src/gtceugto/java/**/*.java'
 
         endWithNewline()
         indentWithSpaces()

@@ -11,10 +11,12 @@ public final class GTCEuCompat {
 
     private static final String BRIDGE_V7 = "net.oktawia.spatialtoolscmp.compat.gtceu.v7.GTCEuBridgeImpl";
     private static final String BRIDGE_V8 = "net.oktawia.spatialtoolscmp.compat.gtceu.v8.GTCEuBridgeImpl";
+    private static final String BRIDGE_GTO = "net.oktawia.spatialtoolscmp.compat.gtceu.gto.GTCEuBridgeImpl";
 
     private static final GTCEuBridge BRIDGE = GTCEuBridgeLoader.load(
             BRIDGE_V7,
             BRIDGE_V8,
+            BRIDGE_GTO,
             GTCEuBridge.class,
             new GTCEuBridge() {
             });

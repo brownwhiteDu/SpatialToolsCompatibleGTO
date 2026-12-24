@@ -1,3 +1,7 @@
+> **GregTech Odyssey fork.** This fork adds a compatibility layer for GregTech Odyssey 0.6.0-dev33, whose GregTech
+> fork made the upstream mod crash at startup. See [CHANGELOG-GTO.md](CHANGELOG-GTO.md) for every change and fix, and
+> [Building](#building-this-fork) below.
+
 # ![](https://media.forgecdn.net/attachments/description/null/description_b90888d7-ca48-4967-999b-dac85c75f971.png)
 
 **Spatial Tools Compatible** lets you move, copy, preview, rotate, flip, paste, and replace blocks in entire builds easily!
@@ -199,3 +203,12 @@ This allows the mod to fit both normal gameplay and creative building!
 ![](https://media.forgecdn.net/attachments/description/null/description_c22f673b-905b-41e2-a63f-c0983303eb31.png)
 
 ![](https://media.forgecdn.net/attachments/description/null/description_e0e0401d-e88d-4992-b5ba-816e15308895.png)
+
+***
+
+## Building this fork
+
+1. Copy these two jars from your GTO instance's `mods` folder into [`libs/gto`](libs/gto):
+   `gtceu-1.20.1-forge-1.20.1-26.11.26.jar` and `datasynclib-forge-1.20.1-26.11.2.jar`.
+2. Have JDK 17 and JDK 21 installed. The GTO layer is compiled with JDK 21 because GTO's jars are Java 21 class files.
+3. Run `./gradlew build` (`gradlew.bat build` on Windows). The jar ends up in `build/libs/`.

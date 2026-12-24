@@ -7,12 +7,14 @@ final class GTCEuBridgeLoader {
     private GTCEuBridgeLoader() {
     }
 
-    static <T> T load(String v7ClassName, String v8ClassName, Class<T> type, T fallback) {
+    static <T> T load(String v7ClassName, String v8ClassName, String gtoClassName, Class<T> type, T fallback) {
         if (!GTCEuVersion.LOADED) {
             return fallback;
         }
 
-        String className = GTCEuVersion.IS_8_OR_NEWER ? v8ClassName : v7ClassName;
+        String className = GTCEuVersion.IS_GTO
+                ? gtoClassName
+                : GTCEuVersion.IS_8_OR_NEWER ? v8ClassName : v7ClassName;
 
         try {
             return type.cast(Class.forName(className).getDeclaredConstructor().newInstance());

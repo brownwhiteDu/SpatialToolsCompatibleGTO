@@ -11,6 +11,7 @@ import net.oktawia.spatialtoolscmp.SpatialToolsCMP;
 public final class GTCEuVersion {
 
     public static final String MOD_ID = "gtceu";
+    public static final String GTO_MOD_ID = "gtocore";
 
     private static final int REWRITE_MAJOR = 8;
     private static final String MAJOR_OVERRIDE_PROPERTY = "spatialtoolscmp.gtceu.major";
@@ -25,15 +26,28 @@ public final class GTCEuVersion {
     public static final int MINOR = NUMBERS[1];
     public static final int PATCH = NUMBERS[2];
 
-    public static final boolean UNKNOWN = LOADED && MAJOR == 0;
-    public static final boolean IS_8_OR_NEWER = LOADED && MAJOR >= REWRITE_MAJOR;
-    public static final boolean IS_LEGACY = LOADED && !IS_8_OR_NEWER;
+    /**
+     * GregTech Odyssey ships its own GregTech fork. It keeps the 7.x machine model but is numbered 26.x,
+     * so the version number alone would pick the 8.x layer and crash. It gets its own layer instead.
+     */
+    public static final boolean IS_GTO = LOADED && isGtoLoaded();
+
+    public static final boolean UNKNOWN = LOADED && !IS_GTO && MAJOR == 0;
+    public static final boolean IS_8_OR_NEWER = LOADED && !IS_GTO && MAJOR >= REWRITE_MAJOR;
+    public static final boolean IS_LEGACY = LOADED && !IS_8_OR_NEWER && !IS_GTO;
 
     private GTCEuVersion() {
     }
 
     public static void logDetection() {
         if (!LOADED) {
+            return;
+        }
+
+        if (IS_GTO) {
+            SpatialToolsCMP.getLOGGER().info(
+                    "Detected GregTech Odyssey's GregTech {}, using GTO compatibility layer",
+                    RAW_VERSION);
             return;
         }
 
@@ -51,6 +65,14 @@ public final class GTCEuVersion {
                 RAW_VERSION,
                 MAJOR,
                 IS_8_OR_NEWER ? "8+" : "legacy");
+    }
+
+    private static boolean isGtoLoaded() {
+        if (Boolean.getBoolean("spatialtoolscmp.gtceu.noGto")) {
+            return false;
+        }
+
+        return ModList.get().isLoaded(GTO_MOD_ID);
     }
 
     private static String readRawVersion() {
